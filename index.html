@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>our valentine</title>
+    <style>
+        :root {
+            --pink-bg: #fce4ec;
+            --pink-frame: #ff8fa3;
+            --pink-dark: #d81b60;
+            --text-maroon: #701020;
+            --color-env: #ffb7c5;
+            --color-env-dark: #ff99aa;
+            --color-paper: #ffffff;
+            --bear-color: #a5633e;
+            --bear-dark: #824d30;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; background-color: var(--pink-bg);
+            font-family: 'Arial Rounded MT Bold', 'Segoe UI', sans-serif;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background-image: radial-gradient(#ffb6c1 1.5px, transparent 1.5px);
+            background-size: 25px 25px;
+        }
+
+        /* --- SCREEN 1: CLAW MACHINE --- */
+        #game-screen {
+            display: flex; flex-direction: column; align-items: center;
+            z-index: 10; transition: all 0.8s ease;
+        }
+
+        .machine-outer {
+            width: 340px; height: 500px; background: #ffb3c1;
+            border-radius: 45px; border: 8px solid #ffccd5; padding: 15px;
+            box-shadow: 0 20px 0 #e67388, 0 25px 50px rgba(0,0,0,0.15);
+            position: relative; box-sizing: border-box;
+        }
+
+        .game-window {
+            width: 100%; height: 320px; background: rgba(255, 255, 255, 0.65);
+            border-radius: 30px; border: 4px dashed white; position: relative; overflow: hidden;
+        }
+
+        #claw {
+            position: absolute; top: 20px; left: 140px;
+            width: 45px; height: 65px; transition: left 0.3s, top 1s; z-index: 5;
+        }
+        .claw-rod { width: 4px; height: 40px; background: #4a5568; margin: 0 auto; }
+        .claw-hook { width: 34px; height: 25px; border: 4px solid #4a5568; border-top: none; border-radius: 0 0 15px 15px; margin: -5px auto 0; }
+
+        #target-heart { position: absolute; bottom: 70px; left: 50%; font-size: 45px; transition: left 0.1s linear; }
+
+        .controls { display: flex; align-items: center; justify-content: space-between; margin-top: 25px; width: 100%; }
+        .btn-circle { width: 45px; height: 45px; border-radius: 50%; border: none; background: white; color: var(--pink-dark); font-weight: bold; cursor: pointer; box-shadow: 0 4px 0 #f06292; }
+        .btn-seize { background: linear-gradient(to bottom, #ec407a, var(--pink-dark)); color: white; border: 3px solid #fff; padding: 12px 15px; border-radius: 30px; font-weight: bold; font-size: 11px; cursor: pointer; box-shadow: 0 5px 0 #ad1457; }
+        .btn-circle:active, .btn-seize:active { transform: translateY(3px); box-shadow: none; }
+
+        /* --- SCREEN 2: BEAR LOVE BURST --- */
+        #letter-screen {
+            display: none; position: relative; opacity: 0;
+            transition: opacity 1s ease; flex-direction: column; align-items: center;
+        }
+
+        .container { position: relative; top: 60px; cursor: pointer; z-index: 10; }
+
+        #bubble-layer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1000; }
+
+        .bear {
+            position: absolute; top: -140px; left: 50%;
+            transform: translateX(-50%); width: 180px; height: 150px;
+            z-index: 1; transition: all 0.5s ease-in-out;
+        }
+        .bear-head {
+            position: relative; width: 160px; height: 130px; background: var(--bear-color); 
+            border-radius: 50% 50% 45% 45%; margin: 0 auto; box-shadow: inset -5px -5px 0 rgba(0,0,0,0.1);
+        }
+        .bear-head::before, .bear-head::after {
+            content: ''; position: absolute; width: 55px; height: 55px;
+            background: var(--bear-color); border-radius: 50%; top: -10px; z-index: -1;
+        }
+        .bear-head::before { left: -10px; } .bear-head::after { right: -10px; }
+        .eye { position: absolute; width: 15px; height: 15px; background: #333; border-radius: 50%; top: 60px; }
+        .eye.left { left: 45px; } .eye.right { right: 45px; }
+        .muzzle { position: absolute; width: 50px; height: 40px; background: #e3b08d; border-radius: 50%; bottom: 20px; left: 50%; transform: translateX(-50%); }
+        .nose { position: absolute; width: 16px; height: 10px; background: #333; border-radius: 50%; top: 8px; left: 50%; transform: translateX(-50%); }
+
+        .bear-paws {
+            position: absolute; width: 220px; top: -25px; left: 50%;
+            transform: translateX(-50%); display: flex; justify-content: space-between;
+            z-index: 15; pointer-events: none; transition: all 0.4s ease-in-out;
+        }
+        .bear-paw { width: 55px; height: 55px; background: var(--bear-color); border-radius: 50%; border: 4px solid var(--bear-dark); }
+
+        .envelope-wrapper { position: relative; width: 320px; height: 220px; background-color: var(--color-env); z-index: 5; }
+        .envelope-wrapper::before {
+            content: ''; position: absolute; top: 0; z-index: 10;
+            border-top: 140px solid var(--color-env-dark); border-left: 160px solid transparent; border-right: 160px solid transparent;
+            transform-origin: top; transition: all 0.5s ease-in-out;
+        }
+        .envelope-side-left { position: absolute; z-index: 8; border-top: 110px solid transparent; border-bottom: 110px solid transparent; border-left: 160px solid var(--color-env); left: 0; top: 0; }
+        .envelope-side-right { position: absolute; z-index: 8; border-top: 110px solid transparent; border-bottom: 110px solid transparent; border-right: 160px solid var(--color-env); right: 0; top: 0; }
+        .envelope-bottom { position: absolute; z-index: 9; bottom: 0; border-left: 160px solid transparent; border-right: 160px solid transparent; border-bottom: 110px solid var(--color-env-dark); }
+
+        .letter {
+            position: absolute; bottom: 10px; left: 20px; width: 280px; height: 200px;
+            background: var(--color-paper); text-align: center; padding: 25px;
+            box-sizing: border-box; z-index: 6; transition: all 0.5s ease-in-out;
+        }
+        .letter h1 { font-size: 15px; color: #ff4d6d; margin: 0; }
+        .letter p { font-size: 14px; color: #444; line-height: 1.5; }
+
+        .bubble {
+            position: absolute; background: #5c544a; color: white; padding: 8px 15px; border-radius: 20px; font-size: 12px;
+            font-weight: bold; white-space: nowrap; box-shadow: 0 5px 15px rgba(0,0,0,0.2); pointer-events: none; z-index: 2000;
+            animation: burstOut 2s ease-out forwards;
+        }
+
+        @keyframes burstOut {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+            10% { opacity: 1; }
+            100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.2); }
+        }
+
+        /* ANIMASI BUKA */
+        .container.open .bear-paws { opacity: 0; }
+        .container.open .envelope-wrapper::before { transform: rotateX(180deg); z-index: 2; }
+        .container.open .letter { transform: translateY(-180px); height: 280px; z-index: 7; transition-delay: 0.3s; }
+        .container.open .bear { transform: translateX(-50%) translateY(-30px); }
+
+        .hint { margin-top: 80px; color: var(--pink-dark); font-weight: bold; text-align: center; animation: pulse 1.5s infinite alternate; }
+        @keyframes pulse { from { opacity: 0.4; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="game-screen">
+        <h1 style="color: var(--text-maroon); margin-bottom: 10px;">mesin capit</h1>
+        <div class="machine-outer">
+            <div class="game-window">
+                <div id="claw">
+                    <div class="claw-rod"></div>
+                    <div class="claw-hook"></div>
+                </div>
+                <div id="target-heart">❤️</div>
+                <div style="position:absolute; bottom:5px; width:100%; text-align:center; opacity:0.4;">💗 💖 💘 💝</div>
+            </div>
+            <div class="controls">
+                <button class="btn-circle" onclick="moveClaw(-40)">←</button>
+                <button class="btn-seize" onclick="seizeHeart()">AMBIL HADIAH</button>
+                <button class="btn-circle" onclick="moveClaw(40)">→</button>
+            </div>
+        </div>
+        <p style="color: var(--pink-dark); font-weight: bold; margin-top: 15px;">apa ya isinya</p>
+    </div>
+
+    <div id="letter-screen">
+        <div id="bubble-layer"></div>
+        <div class="container" onclick="toggleLetter()">
+            <div class="bear">
+                <div class="bear-head">
+                    <div class="eye left"></div><div class="eye right"></div>
+                    <div class="muzzle"><div class="nose"></div></div>
+                </div>
+            </div>
+            <div class="envelope-wrapper">
+                <div class="envelope-side-left"></div>
+                <div class="envelope-side-right"></div>
+                <div class="envelope-bottom"></div>
+                <div class="letter">
+                    <h1>akhirnya yg ditunggu dateng juga, Sayang. Ngerayain valentine serasa ngerayain mensive, haha. Semoga hubungan kita makin panjang, ya, Sayang. Maaf kalau belakangan ini hubungan kita renggang. Semoga kamu suka sama semua hadiahnya, ya. I love you so much, Sayang!</h1>
+                </div>
+            </div>
+            <div class="bear-paws">
+                <div class="bear-paw"></div>
+                <div class="bear-paw"></div>
+            </div>
+        </div>
+        <p class="hint">KLIK BERUANGNYA SAYANG! ❤️</p>
+    </div>
+
+    <script>
+        // --- LOGIKA GAME ---
+        let clawX = 140;
+        let heartPos = 0;
+        let heartDir = 1;
+        let isWin = false;
+
+        function animateHeart() {
+            if(isWin) return;
+            heartPos += 0.7 * heartDir;
+            if (heartPos > 80 || heartPos < 5) heartDir *= -1;
+            document.getElementById('target-heart').style.left = heartPos + "%";
+            requestAnimationFrame(animateHeart);
+        }
+        animateHeart();
+
+        function moveClaw(val) {
+            clawX += val;
+            if (clawX < 10) clawX = 10;
+            if (clawX > 270) clawX = 270;
+            document.getElementById('claw').style.left = clawX + "px";
+        }
+
+        function seizeHeart() {
+            let claw = document.getElementById('claw');
+            let heart = document.getElementById('target-heart');
+            claw.style.top = "220px";
+
+            setTimeout(() => {
+                let cRect = claw.getBoundingClientRect();
+                let hRect = heart.getBoundingClientRect();
+                let gap = Math.abs((cRect.left + 22) - (hRect.left + 22));
+
+                if (gap < 35) {
+                    isWin = true;
+                    heart.style.display = 'none';
+                    transitionToLetter();
+                } else {
+                    claw.style.top = "20px";
+                }
+            }, 1000);
+        }
+
+        function transitionToLetter() {
+            document.getElementById('game-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('game-screen').style.display = 'none';
+                let ls = document.getElementById('letter-screen');
+                ls.style.display = 'flex';
+                setTimeout(() => ls.style.opacity = '1', 50);
+            }, 800);
+        }
+
+        // --- LOGIKA BERUANG & BURST ---
+        const messages = ["I Love You ❤️", "Sayang Banget!", "Mwah! 💋", "love you", "Always Yours", "Cantikku ❤️", "Love U ✨", "my bae"];
+
+        function toggleLetter() {
+            const container = document.querySelector('.container');
+            container.classList.toggle('open');
+            for (let i = 0; i < 25; i++) createBubble();
+        }
+
+        function createBubble() {
+            const layer = document.getElementById('bubble-layer');
+            const b = document.createElement('div');
+            b.className = 'bubble';
+            b.innerText = messages[Math.floor(Math.random() * messages.length)];
+            const angle = Math.random() * Math.PI * 2;
+            const dist = 100 + Math.random() * 250;
+            b.style.setProperty('--x', `${Math.cos(angle) * dist}px`);
+            b.style.setProperty('--y', `${Math.sin(angle) * dist}px`);
+            b.style.left = "50%"; b.style.top = "50%";
+            layer.appendChild(b);
+            setTimeout(() => b.remove(), 2000);
+        }
+
+        setInterval(() => {
+            if(document.querySelector('.container').classList.contains('open')) createBubble();
+        }, 700);
+    </script>
+</body>
+</html>
